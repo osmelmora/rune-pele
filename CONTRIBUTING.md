@@ -4,7 +4,7 @@ rune-pele is a port, so Pele 1.13.0 decides what is right: its syntax, its layou
 
 ## Prerequisites
 
-- **mise.** [mise](https://mise.jdx.dev) installs every tool at the version `mise.toml` pins: Rust 1.100.0 with rustfmt and clippy, Node 26.13.1, Kani 0.68.0, hk 2.13.0, release-plz 0.4.3, cargo-semver-checks 0.51.0, actionlint 1.7.12, ShellCheck 0.11.0 and cargo-deny 0.22.1. `mise run msrv` also installs Rust 1.95, the first time it runs.
+- **mise.** [mise](https://mise.jdx.dev) installs every tool at the version `mise.toml` pins: Rust 1.100.0 with rustfmt and clippy, Node 26.13.1, Kani 0.68.0, hk 2.13.0, release-plz 0.4.3, cargo-semver-checks 0.51.0, actionlint 1.7.12, ShellCheck 0.11.0 and cargo-deny 0.22.1. `mise run msrv` also installs Rust 1.95 and 1.98, the first time it runs.
 - **git and a network** for the first setup, which clones Pele from GitHub and installs the harness's npm packages, and for the first build, which fetches Rune from GitHub.
 - **Everything through mise.** Run every tool as `mise exec -- …` or `mise run …`. The Node decides what the oracle prints, so a bare `node` can make a parity claim false, and the oracle refuses a Node other than the one `mise.toml` pins.
 
@@ -43,7 +43,7 @@ Times are wall-clock times, measured on an Apple M3 Pro that other builds shared
 | `mise run prove` | The Kani proofs of the JavaScript number helpers. It passes when the last line reads `Complete - 9 successfully verified harnesses, 0 failures, 9 total.` | 4 min 34 s. |
 | `mise run consumer` | `examples/consumer`, an app in a workspace of its own: fmt, clippy and its four tests. They draw its view headless at a phone's width and a desktop's, and hold its manifest and the README's to the workspace's. | 44 s cold, 4 s warm. |
 | `mise run consumer-tag [tag [url]]` | An app under `out/consumer-tag/` that depends on rune-pele by git at a release tag, the newest `v*` tag unless given one, built and tested with only the pinned `cargo` and `rustc` on `PATH`: an app needs no `vendor/`, no Node and no oracle. Release tags are made on GitHub, so a checkout has them after `git fetch --tags`. | 1 min 44 s cold, 9 s warm. |
-| `mise run msrv` | pele-core and rune-pele, with their default features, on Rust 1.95, the `rust-version` each names. | 28 s cold, with Rust 1.95 installed; 1 s warm. |
+| `mise run msrv` | pele-core on Rust 1.95 and rune-pele on 1.98, each with its default features. | Timing depends on both toolchain caches. |
 
 `pele render <file.mmd>` prints this port's SVG of a file, and `pele render <file.mmd> --engine pele` Pele's, through the oracle: `mise exec -- cargo run -q -p pele-cli -- render tests/fixtures/flow.mmd`. `cargo run -p rune-pele --example diagram -- <file.mmd>` opens a file in the native view, and `--snap <png>` draws it headless. The `verify-rune-pele` skill has every flag and exit code.
 
@@ -98,7 +98,7 @@ A change of the Node in `mise.toml` also goes through the `prove-js-numerics` sk
 
 ## Moving the Rune pin
 
-No procedure is written down beyond this. The revision is in five files, which must name the same one: `crates/rune-pele/Cargo.toml` (`rune`, `rune-mermaid`, and `rune` again in the dev-dependencies), the workspace's `[patch.crates-io]` in `Cargo.toml`, `examples/consumer/Cargo.toml`, `examples/gallery/Cargo.toml`, and the manifest in `README.md`. `mise run consumer` fails until the first four agree, and each `Cargo.lock` updates on its next build. The patches are Rune's own, eight at `761555829`, from its README's "Depending on Rune" at that revision. The commit is `build(rune): …`.
+Pin the same revision in five files — `crates/rune-pele/Cargo.toml` (`rune`, `rune-mermaid`, and `rune` again in the dev-dependencies), the workspace's `[patch.crates-io]` in `Cargo.toml`, `examples/consumer/Cargo.toml`, `examples/gallery/Cargo.toml`, and the manifest in `README.md`. `mise run consumer` fails until the workspace, adapter, consumer and README agree, and each `Cargo.lock` updates on its next build. The patches are Rune's own, five at `641a85603`, from its README's "Depending on Rune" at that revision. Use `build(rune)!` when apps must change their manifests or minimum Rust version.
 
 ## CI
 
@@ -106,7 +106,7 @@ GitHub Actions runs five workflows:
 
 - **CI** (`.github/workflows/ci.yml`) runs on every pull request, every push to `main`, and when started by hand, in two jobs on Linux arm64 (`ubuntu-24.04-arm`). `Lint` runs `mise run lint` and `mise run deny`, the checks that need no build, with only Rust, actionlint, ShellCheck and cargo-deny installed, so a lint failure shows before the tests finish: 32 s on its first run. `Linux arm64` runs `mise run ci`: setup, everything `mise run check` runs, lint included, and `pele parity` held to 522 of 522 identical. On Linux the tests that draw use Mesa's lavapipe, a Vulkan GPU in software, and draw Pele's SVG in Liberation Sans, which has Arial's metrics. Eight pele-core tests are skipped on Linux, because Node gives different answers there; each names its reason. A newer push cancels the run it replaces. The test job takes about 33 minutes with the Rust cache warm. A change to documentation alone, every Markdown file and everything in `docs/` but `README.md`, whose patches and rev the consumer's test reads, skips both jobs: a first job, `Changes`, asks `scripts/code-changed.sh`, and a job its `if` skips reports success, so the required `Linux arm64` passes. Started by hand, or if `Changes` fails, both run.
 - **Commit messages** (`commits.yml`) checks, on pull requests, that each commit follows Conventional Commits.
-- **Pages** (`pages.yml`) builds the gallery for the web, `mise run gallery-web`, and publishes it on GitHub Pages on every push to `main` that changes more than documentation. A pull request that changes the crates, the gallery or its fixtures builds it without publishing.
+- **Pages** (`pages.yml`) builds the gallery for the web, `mise run gallery-web`, and publishes it on GitHub Pages on every push to `main` that changes more than documentation. A pull request that changes the crates, the gallery or its fixtures builds it without publishing. To compare download sizes locally, run `mise run gallery-web -- --size` for Rune’s size-optimized release. Deploy the whole output directory, including `mermaid.wasm` and `spell.wasm`.
 - **Prove** (`prove.yml`) runs the Kani proofs, `mise run prove`, weekly and when started by hand.
 - **Release-plz** (`release-plz.yml`) tags new versions and opens the release pull request on pushes to `main`, as the release GitHub App when its secrets are set.
 

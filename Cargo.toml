@@ -31,15 +31,12 @@ opt-level = 1
 [profile.dev.package."*"]
 opt-level = 3
 
-# Rune patches these eight crates in its own workspace, and a dependency's `[patch]` does not reach
+# Rune patches these five crates in its own workspace, and a dependency's `[patch]` does not reach
 # the workspace that depends on it (vendor/rune/crates/rune/README.md, "Depending on Rune"). Keep
 # the rev equal to rune-pele's `rune` rev.
 [patch.crates-io]
-winit = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be" }
-sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be" }
-parley_engine = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be" }
-wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be" }
-naga = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be" }
-accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be" }
-accesskit_macos = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be" }
-accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be" }
+winit = { git = "https://github.com/anomalyco/rune", rev = "641a8560387019babebe70e706a8cf98a55e9b4b" }
+sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "641a8560387019babebe70e706a8cf98a55e9b4b" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "641a8560387019babebe70e706a8cf98a55e9b4b" }
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "641a8560387019babebe70e706a8cf98a55e9b4b" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "641a8560387019babebe70e706a8cf98a55e9b4b" }

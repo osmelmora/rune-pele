@@ -24,12 +24,6 @@ allow = [
     "Unicode-3.0", # the icu crates and their data
     "Zlib", # foldhash and slotmap
 ]
-exceptions = [
-    # Rune's spell checker on Linux and the web, which rune-spell, a dependency of every Rune app,
-    # cannot be built without. MPL-2.0 is copyleft per file: only spellbook's own files stay under
-    # it, and an app may use it unchanged under any licence. No other crate may be MPL-2.0.
-    { crate = "spellbook", allow = ["MPL-2.0"] },
-]
 
 [bans]
 # Rune's tree holds two versions of many crates, such as windows-sys and hashbrown.

@@ -1129,7 +1129,7 @@ impl GroupItem {
                 follows
             };
             element = element
-                .on_press_tx(move |state: &mut S, tx: &mut Tx| on_event(state, Event::Activate(pressed.clone()), tx))
+                .on_press(move |state: &mut S, tx: &mut Tx| on_event(state, Event::Activate(pressed.clone()), tx))
                 .on_key(enter)
                 .focusable(true)
                 .role("link")
