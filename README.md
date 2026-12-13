@@ -27,32 +27,30 @@ A state diagram from Pele's documentation. Left, drawn natively by rune-pele. Ri
 
 ## Using rune-pele in your app
 
-rune-pele is not on crates.io. An app depends on it from git at a release tag, the newest on the Releases page, with Rune's patches:
+rune-pele is not on crates.io. Use the dependency and patches together from the README at your chosen [release tag](https://github.com/osmelmora/rune-pele/releases). For the development version on `main`, use this manifest:
 
 ```toml
 [dependencies]
-rune-pele = { git = "https://github.com/osmelmora/rune-pele", tag = "v0.2.1", features = ["embedded-fonts"] }
+rune-pele = { git = "https://github.com/osmelmora/rune-pele", branch = "main", features = ["embedded-fonts"] }
 
 [patch.crates-io]
-winit = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be" }
-sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be" }
-parley_engine = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be" }
-wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be" }
-naga = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be" }
-accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be" }
-accesskit_macos = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be" }
-accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be" }
+winit = { git = "https://github.com/anomalyco/rune", rev = "641a8560387019babebe70e706a8cf98a55e9b4b" }
+sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "641a8560387019babebe70e706a8cf98a55e9b4b" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "641a8560387019babebe70e706a8cf98a55e9b4b" }
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "641a8560387019babebe70e706a8cf98a55e9b4b" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "641a8560387019babebe70e706a8cf98a55e9b4b" }
 ```
 
 - **Rune's revision** is the one `crates/rune-pele/Cargo.toml` pins. `Diagram::view` takes that Rune's `Cx` and returns its `El`. An app's `rune` at another revision is a second `rune`, whose types rune-pele's do not take and whose features miss the Rune rune-pele draws with, so bump the two together.
-- **Rune from rune-pele.** rune-pele re-exports its Rune as `rune_pele::rune`, and its `embedded-fonts` feature turns on Rune's. An app that names Rune only as `rune_pele::rune` always has rune-pele's Rune, and needs no `rune` line. `examples/consumer` does this. On `v0.1.0`, which has no re-export, an app names Rune with a line of its own at the same revision:
+- **Rune from rune-pele.** rune-pele re-exports its Rune as `rune_pele::rune`, and its `embedded-fonts` feature turns on Rune's. An app that names Rune only as `rune_pele::rune` always has rune-pele's Rune, and needs no `rune` line. `examples/consumer` does this. If your app depends on Rune directly, use the same revision as the patches:
 
   ```toml
-  rune = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be", default-features = false, features = ["embedded-fonts"] }
+  rune = { git = "https://github.com/anomalyco/rune", rev = "641a8560387019babebe70e706a8cf98a55e9b4b", default-features = false, features = ["embedded-fonts"] }
   ```
 
   Cargo sets a dependency's features only through the features that dependency declares, and rune-pele declares one for Rune, `embedded-fonts`, the font `FontCatalog::rune()` measures with. An app that wants others of Rune's features, such as its Metal backend, accessibility or SVG images, keeps such a `rune` line, at the same revision: two lines that name one revision are one `rune`, built with the features of both.
-- **The eight patches** are the `[patch.crates-io]` table of this repository's `Cargo.toml`, which is Rune's own (Rune's `crates/rune/README.md`, "Depending on Rune"). A dependency's `[patch]` does not reach the workspace that depends on it, so the app repeats them, from the same revision. Without `parley_engine`'s, Cargo cannot resolve `rune`: `package rune depends on parley_engine with feature line-dictionaries but parley_engine does not have that feature`. Without winit's, `rune` does not compile on macOS, which calls the input-method functions only Rune's winit has. wgpu-hal's lets Rune pick a Windows GPU without starting every adapter, and accesskit_windows' gives Windows screen readers headings and landmarks. Rune's winit calls a function only Rune's sctk-adwaita has, so the two go together, or the app does not compile. naga's fixes a shader compile error (gfx-rs/wgpu#7793). accesskit_macos' lets VoiceOver find headings, and accesskit_atspi_common's gives Linux screen readers each list level's own size.
+- **The five patches** come from [Rune's workspace](https://github.com/anomalyco/rune/blob/641a8560387019babebe70e706a8cf98a55e9b4b/Cargo.toml). Cargo only applies patches from the app's workspace root. Keep `winit` and `sctk-adwaita` together. Cargo may report `sctk-adwaita` as unused when Rune's Wayland window decorations are disabled.
+- **Upgrading from v0.3.x** requires removing the `accesskit_windows`, `accesskit_macos` and `accesskit_atspi_common` patches. Rune now includes these adapters as path dependencies. Update the other five patches and any direct Rune dependency together. Rune now accepts transaction callbacks through `on_press`, so rename any `on_press_tx` calls to `on_press`.
 
 Then draw a diagram. This is `examples/consumer`, an app in a workspace of its own with the manifest above. Its tests draw this view headless and hold its manifest and this section's to the one rune-pele is built with. Its [`src/lib.rs`](examples/consumer/src/lib.rs):
 
@@ -148,7 +146,7 @@ assert!(rendered.width > rendered.height);
   ```
 
 - **The API.** From `v0.2.0`, an app relies on what `cargo doc` shows of the two crates. An item marked `#[doc(hidden)]` is public only for rune-pele or the workspace's tests, its doc says so, and any release may change it. Options are built with methods, as `ViewOptions::fit().zoom(0.75)` and `LayoutOptions::default().max_width(640.0)`. The types that will grow are `#[non_exhaustive]`, so a match on `ViewError`, `RenderStatus` or `Engine` has a wildcard arm. `rune_pele::pele_core` names the types rune-pele's own use, such as the `RenderError` in `ViewError::Core`, with no `pele-core` line of the app's own.
-- **Rust.** Both crates build on Rust 1.95 and later, the `rust-version` each names.
+- **Rust.** `rune-pele` needs Rust 1.98 or later. `pele-core` alone still builds on Rust 1.95.
 
 ## Versions and releases
 

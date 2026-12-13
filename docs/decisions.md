@@ -909,3 +909,17 @@ The user asked that a change to documentation not run the checks for code. PR #8
 - **Unchanged.** `conventional` checks a documentation commit's message as any other. Release-plz still runs on every push to `main`, which may move the release pull request's changelog.
 
 **Evidence** (measured). Run on this repository's commits, the script says `false` for `776890b`, which changed `docs/decisions.md` alone, and for an empty diff; `true` for `f4b137d`, which changed `CONTRIBUTING.md` and `README.md`, for `18af22a`, whose docs commit also moved `examples/consumer/Cargo.lock`, for all of PR #8, and with no base or the zero commit a new branch's push names. actionlint and ShellCheck pass. The skip itself is measured only once a documentation-only pull request runs on GitHub.
+
+## 2026-12-12 Rune moved to 641a85603
+
+Pinned [Rune](https://github.com/anomalyco/rune/commit/641a8560387019babebe70e706a8cf98a55e9b4b) at the tip of `dev` when the update began, 3,162 commits after `761555829`. The workspace, consumer and gallery all pass Rune’s `check_rune_pins.py`. Pele stays at 1.13.0.
+
+**For apps.** Remove the three AccessKit patches and update the remaining five plus any direct Rune dependency together. Rune now includes the renamed adapters by path. With the old eight patch names at the new revision, Cargo failed to resolve `accesskit_atspi_common` in a copy of the consumer. With no patches, `rune-text` required the missing `line-dictionaries` feature on `parley_engine`. The five include `sctk-adwaita`, used by the gallery and reported as unused where Rune’s default Wayland decorations are off.
+
+Rune’s scroll code calls `Option::map_or_default`. Rust 1.95 rejected it and 1.98 built the adapter. `pele-core` still builds on 1.95. Rune accepts both callback forms on `on_press` now. The links and gallery button keep their transaction arguments. With the five patches in a separate Cargo home, cargo-semver-checks against v0.3.1 passed 202 checks and skipped 58. Apps still have to change their manifests, so this is a breaking update.
+
+**Dependencies.** All three locks use `serde_json` 1.0.157 and `url` 2.5.9. The root workspace no longer resolves `spellbook`, so its licence exception is gone. The separate gallery still uses it. The workspace passed cargo-deny and both example locks passed its advisory check.
+
+**Rendering on macOS.** All 522 SVGs and dimensions matched the Pele oracle. The native comparison covered 518 drawings and two fallbacks. Against the saved report, 91 of 518 rows changed at 1× and only Wardley source 7 changed at 2×, by one unexplained pixel in 1,959,231 compared. The flat-colour results and the number of compared pixels stayed the same in every row. All 11 release tests passed with the existing limits.
+
+**Gallery.** All six native tests passed. Rune’s web build now finds the full Inter faces through Cargo metadata for git dependencies. The three files match the pinned fonts byte for byte without the extra copy. The main module grew from 4,526,258 to 7,737,297 bytes gzipped. Rune’s optional `--size` produced 6,385,347 bytes. The default stays unchanged pending a comparison of runtime performance. The web build also emits separate Mermaid and spell-check modules.

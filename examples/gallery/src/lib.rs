@@ -242,7 +242,7 @@ fn home(_: &Home, cx: &mut Cx<Home>) -> El {
         .radius(8.0)
         .fill(t.card)
         .hover(t.hover)
-        .on_press_tx(|_: &mut Home, tx: &mut Tx| tx.open_playground())
+        .on_press(|_: &mut Home, tx: &mut Tx| tx.open_playground())
         .child(text("Open the gallery").font(type_::BODY).color(t.text));
     col()
         .w_full()

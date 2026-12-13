@@ -6,8 +6,8 @@ edition.workspace = true
 license.workspace = true
 version.workspace = true
 # The oldest Rust that builds this crate with its default features, measured with
-# `mise run msrv`: 1.94 cannot read the `if let` guards of Rune and of pele-core.
-rust-version = "1.95"
+# `mise run msrv`: Rune uses `Option::map_or_default`, stable since Rust 1.98.
+rust-version = "1.98"
 
 [features]
 default = ["fallback"]
@@ -19,19 +19,19 @@ fallback = ["dep:rune-mermaid"]
 embedded-fonts = ["rune/embedded-fonts"]
 
 [dependencies]
-# Rune's default features (Metal backend, D-Bus, Ogg audio, embedded Inter, SVG images) are the
+# Rune's default features (Metal backend, D-Bus, accessibility, embedded Inter, SVG images) are the
 # app's choice. rune-mermaid depends on Rune the same way.
-rune = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be", default-features = false }
+rune = { git = "https://github.com/anomalyco/rune", rev = "641a8560387019babebe70e706a8cf98a55e9b4b", default-features = false }
 # Draws, with `fallback`, a source the native view does not. Same rev as `rune`.
-rune-mermaid = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be", optional = true }
+rune-mermaid = { git = "https://github.com/anomalyco/rune", rev = "641a8560387019babebe70e706a8cf98a55e9b4b", optional = true }
 pele-core = { path = "../pele-core" }
 
 [dev-dependencies]
 # Headless tests measure and draw text in Inter, which `embedded-fonts` embeds. Without it Rune
 # draws in a system font, whose widths differ from the ones the tests expect.
 # `tooling` keeps the example's `--snap` in release builds too; debug builds always have it.
-rune = { git = "https://github.com/anomalyco/rune", rev = "761555829efe531efb83ff2a3ba60705262d69be", default-features = false, features = ["embedded-fonts", "tooling"] }
-# Rasterises Pele's own SVG beside the native drawing. The version Rune's `svg` feature uses.
+rune = { git = "https://github.com/anomalyco/rune", rev = "641a8560387019babebe70e706a8cf98a55e9b4b", default-features = false, features = ["embedded-fonts", "tooling"] }
+# Rasterises Pele's own SVG beside the native drawing. Keep the reference renderer stable across Rune updates.
 resvg = { version = "0.45", default-features = false, features = ["text"] }
 pele-oracle = { path = "../pele-oracle" }
 serde_json = "1"
